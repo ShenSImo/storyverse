@@ -5,9 +5,11 @@ import { CanonBadge } from "../../components/shared/CanonBadge";
 import { EntityChip, RecordLink } from "../../components/shared/EntityChip";
 import { Icon } from "../../components/shared/Icon";
 import { paths } from "../../utils/paths";
+import { useT } from "../../i18n";
 
 export function LocationPanel({ location, onSelectLocation }: { location: Location; onSelectLocation: (id: string) => void }) {
   const { slug, index } = useUniverse();
+  const t = useT();
   const events = index.eventsInOrder.filter((e) => e.locationId === location.id || location.relatedEventIds.includes(e.id));
   const people = location.relatedEntityIds.map((id) => index.entityById.get(id)).filter(Boolean) as Entity[];
   const route = index.map.route;
@@ -22,30 +24,31 @@ export function LocationPanel({ location, onSelectLocation }: { location: Locati
         <p className="eyebrow relative flex items-center gap-2">
           <Icon name="pin" size={13} />
           {location.region}
-          {pos >= 0 && <span className="text-faint">· Stop {pos + 1} of {route.length}</span>}
+          {pos >= 0 && <span className="text-faint">· {t("loc.stopOf", { n: pos + 1, total: route.length })}</span>}
         </p>
         <h2 className="relative mt-2 pr-10 font-display text-3xl text-ink">{location.name}</h2>
+        {location.altName && <p className="relative mt-0.5 text-xs text-muted">{location.altName}</p>}
         <div className="relative mt-2">
           <CanonBadge status={location.canonStatus} />
         </div>
         <p className="relative mt-4 text-sm leading-relaxed text-ink/85">{location.description}</p>
       </header>
 
-      <PanelSection title={`Events here · ${events.length}`}>
+      <PanelSection title={t("loc.eventsHere", { n: events.length })}>
         {events.length ? (
           <ul className="grid gap-2">
             {events.map((e) => (
               <li key={e.id}>
-                <RecordLink to={paths.timeline(slug, e.id)} icon="timeline" title={e.title} sublabel={`Event ${String(e.sequence).padStart(2, "0")}`} />
+                <RecordLink to={paths.timeline(slug, e.id)} icon="timeline" title={e.title} sublabel={t("loc.event", { n: String(e.sequence).padStart(2, "0") })} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted">No events recorded at this location yet.</p>
+          <p className="text-sm text-muted">{t("loc.noEvents")}</p>
         )}
       </PanelSection>
 
-      <PanelSection title={`Characters encountered · ${people.length}`}>
+      <PanelSection title={t("loc.characters", { n: people.length })}>
         <ul className="grid gap-2">
           {people.map((p) => (
             <li key={p.id}>
@@ -56,7 +59,7 @@ export function LocationPanel({ location, onSelectLocation }: { location: Locati
       </PanelSection>
 
       {pos >= 0 && (
-        <PanelSection title="Along the route">
+        <PanelSection title={t("loc.alongRoute")}>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -65,7 +68,7 @@ export function LocationPanel({ location, onSelectLocation }: { location: Locati
               className="btn-ghost justify-start disabled:opacity-35 disabled:hover:bg-transparent"
             >
               <Icon name="arrowLeft" size={15} />
-              <span className="truncate">{prev ? prev.name : "Start"}</span>
+              <span className="truncate">{prev ? prev.name : t("loc.start")}</span>
             </button>
             <button
               type="button"
@@ -73,7 +76,7 @@ export function LocationPanel({ location, onSelectLocation }: { location: Locati
               onClick={() => next && onSelectLocation(next.id)}
               className="btn-ghost justify-end disabled:opacity-35 disabled:hover:bg-transparent"
             >
-              <span className="truncate">{next ? next.name : "Journey's end"}</span>
+              <span className="truncate">{next ? next.name : t("loc.end")}</span>
               <Icon name="arrowRight" size={15} />
             </button>
           </div>

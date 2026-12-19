@@ -7,6 +7,7 @@ import type { MapDefinition } from "../../types";
 export const map: MapDefinition = {
   width: 1600,
   height: 900,
+  title: "The journey west",
   caption: "Stylized narrative map — not geographically precise",
   canonStatus: "illustrative",
   route: ["tokyo", "hong-kong", "singapore", "calcutta", "fog-town", "egyptian-desert", "cairo"],

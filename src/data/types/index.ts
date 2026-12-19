@@ -23,6 +23,8 @@ export type CanonStatus = "canon" | "derived" | "illustrative";
 
 export type MetadataValue = string | number | boolean;
 
+export type Locale = "en" | "zh";
+
 export interface Universe {
   id: string;
   slug: string;
@@ -57,6 +59,8 @@ export interface Entity {
   canonStatus: CanonStatus;
   /** Optional per-entity source note shown in detail panels. */
   evidenceNote?: string;
+  /** Original-language name, set when the record is shown in translation. */
+  altName?: string;
 }
 
 export interface Relationship {
@@ -74,6 +78,8 @@ export interface Location {
   id: string;
   universeId: string;
   name: string;
+  /** Original-language name, set when the record is shown in translation. */
+  altName?: string;
   region: string;
   description: string;
   /** Position on the universe map plane, in map units (see `MapDefinition`). */
@@ -103,6 +109,7 @@ export interface StoryEvent {
 export interface MapDefinition {
   width: number;
   height: number;
+  title: string;
   caption: string;
   canonStatus: CanonStatus;
   /** Ordered location ids that form the narrative route line. */
@@ -135,6 +142,30 @@ export interface UniverseData {
   /** Metadata keys used for filter chips in the character / ability explorers. */
   characterFacet: FacetDefinition;
   abilityFacet: FacetDefinition;
+  /** Optional per-locale overlays; the base data is the default (English) text. */
+  translations?: Partial<Record<Locale, UniverseTranslation>>;
+}
+
+type TextPatch<T, K extends keyof T> = Partial<Pick<T, K>>;
+
+/**
+ * Translation overlay for one locale. Only text fields are translatable;
+ * ids, links and positions always come from the base data.
+ */
+export interface UniverseTranslation {
+  universe?: TextPatch<Universe, "title" | "subtitle" | "description" | "sourceNote" | "vocabulary">;
+  entities?: Record<string, TextPatch<Entity, "name" | "description" | "tags" | "evidenceNote" | "metadata">>;
+  locations?: Record<string, TextPatch<Location, "name" | "region" | "description" | "evidenceNote">>;
+  events?: Record<string, TextPatch<StoryEvent, "title" | "description" | "evidenceNote">>;
+  /** Keyed by "sourceId>targetId>type" so keys survive re-ordering. */
+  relationships?: Record<string, TextPatch<Relationship, "label" | "evidenceNote">>;
+  map?: { title?: string; caption?: string; labels?: Record<string, string> };
+  facets?: { character?: string; ability?: string };
+}
+
+export interface CatalogHighlight {
+  icon: "map" | "network" | "spark" | "timeline" | "users";
+  text: string;
 }
 
 export type UniverseStatus = "available" | "coming_soon";
@@ -147,7 +178,9 @@ export interface UniverseCatalogEntry {
   status: UniverseStatus;
   theme: { primary: string; accent: string };
   /** Short bullet highlights for the gateway card. */
-  highlights?: { icon: "map" | "network" | "spark" | "timeline" | "users"; text: string }[];
+  highlights?: CatalogHighlight[];
+  /** Translated card text per locale. */
+  i18n?: Partial<Record<Locale, { title?: string; subtitle?: string; tagline?: string; highlights?: CatalogHighlight[] }>>;
   /** Dynamic loader so each universe's data is its own code-split chunk. */
   load?: () => Promise<UniverseData>;
 }

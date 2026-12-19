@@ -10,11 +10,14 @@ import { paths } from "../../utils/paths";
 import { matches } from "../../utils/search";
 import { CharacterDetail } from "./CharacterDetail";
 import { NotFoundDetail } from "../../components/panels/NotFoundDetail";
+import { useT } from "../../i18n";
 
 export function CharactersPage() {
   const { slug, index } = useUniverse();
   const { entityId } = useParams();
   const navigate = useNavigate();
+  const t = useT();
+  const ability = index.universe.vocabulary.ability;
   const query = useExplorerStore((s) => s.characterQuery);
   const setQuery = useExplorerStore((s) => s.setCharacterQuery);
   const facet = useExplorerStore((s) => s.characterFacet);
@@ -30,7 +33,7 @@ export function CharactersPage() {
       index.characters.filter((c) => {
         const ability = index.abilityOf(c.id);
         const inFacet = !facet || String(c.metadata?.[facetKey]) === facet;
-        return inFacet && matches(query, c.name, ability?.name, String(c.metadata?.role ?? ""));
+        return inFacet && matches(query, c.name, c.altName, ability?.name, ability?.altName, String(c.metadata?.role ?? ""));
       }),
     [index, query, facet, facetKey],
   );
@@ -39,23 +42,23 @@ export function CharactersPage() {
     <div className="flex h-full">
       <div className="scroll-thin min-w-0 flex-1 overflow-y-auto">
         <ExplorerHeader
-          eyebrow="Character explorer"
-          title="Characters"
-          intro={`${index.characters.length} characters from ${index.universe.subtitle}. Select one to see their ${index.universe.vocabulary.ability}, connections and the events they shaped.`}
+          eyebrow={t("chars.eyebrow")}
+          title={t("chars.title")}
+          intro={t("chars.intro", { n: index.characters.length, subtitle: index.universe.subtitle, ability })}
         >
           <div className="flex flex-col gap-4">
-            <SearchField value={query} onChange={setQuery} placeholder={`Search by name or ${index.universe.vocabulary.ability}…`} label="Search characters" />
-            <FacetChips label={`Filter by ${index.characterFacet.label.toLowerCase()}`} options={options} value={facet} onChange={setFacet} />
+            <SearchField value={query} onChange={setQuery} placeholder={t("chars.searchPlaceholder", { ability })} label={t("chars.searchLabel")} />
+            <FacetChips label={t("explorer.filterBy", { label: index.characterFacet.label.toLowerCase() })} options={options} value={facet} onChange={setFacet} />
           </div>
         </ExplorerHeader>
 
         <div className="px-5 py-6 md:px-8">
           <p className="mb-4 text-xs text-muted" aria-live="polite">
-            Showing {results.length} of {index.characters.length}
+            {t("explorer.showing", { n: results.length, total: index.characters.length })}
           </p>
           {results.length === 0 ? (
             <EmptyState
-              title="No characters match"
+              title={t("chars.empty.title")}
               action={
                 <button
                   type="button"
@@ -65,16 +68,16 @@ export function CharactersPage() {
                     setFacet(null);
                   }}
                 >
-                  Clear search & filters
+                  {t("explorer.clearAll")}
                 </button>
               }
             >
-              Nothing matches “{query}”{facet ? ` in ${facet}` : ""}. Try a first name such as “Jotaro”, or a {index.universe.vocabulary.ability} name.
+              {t("chars.empty.body", { ability })}
             </EmptyState>
           ) : (
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {results.map((c, i) => {
-                const ability = index.abilityOf(c.id);
+                const charAbility = index.abilityOf(c.id);
                 const active = c.id === validSelection?.id;
                 return (
                   <li key={c.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}>
@@ -85,16 +88,16 @@ export function CharactersPage() {
                         active ? "border-gold/70 bg-gold/8 shadow-[0_0_0_1px_rgba(198,166,107,0.35)]" : "surface hover:-translate-y-0.5 hover:border-line-strong"
                       }`}
                     >
-                      <EntityGlyph id={c.id} name={c.name} type="character" size={56} />
+                      <EntityGlyph id={c.id} name={c.name} latinName={c.altName} type="character" size={56} />
                       <span className="min-w-0 flex-1">
                         <span className={`block truncate font-display text-lg ${active ? "text-gold-soft" : "text-ink"}`}>{c.name}</span>
                         <span className="block truncate text-xs text-muted">
                           {String(c.metadata?.role ?? "")} · {String(c.metadata?.[facetKey] ?? "")}
                         </span>
-                        {ability && (
+                        {charAbility && (
                           <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-gold/90">
                             <span aria-hidden="true">◆</span>
-                            {ability.name}
+                            {charAbility.name}
                           </span>
                         )}
                       </span>
@@ -110,18 +113,16 @@ export function CharactersPage() {
       <ContextPanel
         open={Boolean(entityId)}
         onClose={() => navigate(paths.characters(slug))}
-        label="Character details"
+        label={t("chars.panel")}
         contentKey={entityId}
         placeholder={
-          <PanelPlaceholder title="Choose a character">
-            Their {index.universe.vocabulary.ability}, relationships, events and source notes will appear here.
-          </PanelPlaceholder>
+          <PanelPlaceholder title={t("chars.placeholder.title")}>{t("chars.placeholder.body", { ability })}</PanelPlaceholder>
         }
       >
         {validSelection ? (
           <CharacterDetail character={validSelection} />
         ) : (
-          <NotFoundDetail kind="character" id={entityId} backTo={paths.characters(slug)} />
+          <NotFoundDetail kind={t("kind.character")} id={entityId} backTo={paths.characters(slug)} />
         )}
       </ContextPanel>
     </div>

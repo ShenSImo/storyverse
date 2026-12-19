@@ -3,6 +3,8 @@ import type { Entity, Relationship } from "../../data/types";
 import type { GraphRelationshipType } from "../../state/explorerStore";
 import type { Point } from "./forceLayout";
 import { REL_STYLES } from "./relationshipStyles";
+import { useT } from "../../i18n";
+import { monogram } from "../../components/shared/EntityGlyph";
 
 const W = 1000;
 const H = 680;
@@ -19,12 +21,11 @@ interface Props {
   groupValues: string[];
 }
 
-function initials(name: string) {
-  const parts = name.replace(/[^A-Za-z .]/g, "").split(/[\s.]+/).filter(Boolean);
-  return (parts.length === 1 ? parts[0].slice(0, 2) : parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
+/** Approximate rendered width of a label at 11px (CJK glyphs are roughly square). */
+const labelWidth = (text: string) => [...text].reduce((w, ch) => w + (/[\u2E80-\uFFEF]/.test(ch) ? 11 : 6.4), 0) + 14;
 
 export function RelationshipGraph({ nodes, edges, positions, activeTypes, selectedId, onSelect, groupKey, groupValues }: Props) {
+  const t = useT();
   const [hoverId, setHoverId] = useState<string | null>(null);
   const focusId = hoverId ?? selectedId;
 
@@ -78,7 +79,7 @@ export function RelationshipGraph({ nodes, edges, positions, activeTypes, select
   };
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="group" aria-label="Character relationship graph">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="group" aria-label={t("rel.graphAria")}>
       <defs>
         <radialGradient id="node-fill" cx="35%" cy="30%" r="80%">
           <stop offset="0" stopColor="#3a2f57" />
@@ -128,11 +129,11 @@ export function RelationshipGraph({ nodes, edges, positions, activeTypes, select
               const lx = (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t ** 2 * b.x;
               const ly = (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t ** 2 * b.y;
               const text = `${s.glyph} ${e.label}`;
-              const w = text.length * 6.4 + 14;
+              const w = labelWidth(text);
               return (
                 <g key={`l-${e.id}`} transform={`translate(${lx} ${ly})`}>
                   <rect x={-w / 2} y={-10} width={w} height={20} rx={10} fill="#101322" stroke={s.color} strokeOpacity="0.6" />
-                  <text textAnchor="middle" dominantBaseline="central" fontSize="11" fill={s.color} fontFamily="Inter Variable, sans-serif">
+                  <text textAnchor="middle" dominantBaseline="central" fontSize="11" fill={s.color} fontFamily="Inter Variable, PingFang SC, Noto Sans SC, sans-serif">
                     {text}
                   </text>
                 </g>
@@ -172,7 +173,7 @@ export function RelationshipGraph({ nodes, edges, positions, activeTypes, select
             <circle className="focus-ring" r={r + 9} fill="none" stroke="#C6A66B" strokeWidth="2" strokeDasharray="3 4" opacity="0" />
             <circle r={r} fill="url(#node-fill)" stroke={selected ? "#C6A66B" : ring} strokeWidth={selected ? 3 : 1.8} style={{ transition: "r 250ms" }} />
             <text textAnchor="middle" dominantBaseline="central" fontSize={selected ? 15 : 13} fontWeight="600" fill="#ECE8DF" fontFamily="Fraunces Variable, serif">
-              {initials(n.name)}
+              {monogram(n.altName ?? n.name)}
             </text>
             <text
               y={r + 17}
@@ -180,7 +181,7 @@ export function RelationshipGraph({ nodes, edges, positions, activeTypes, select
               fontSize="13"
               fontWeight={selected || isFocus ? 600 : 500}
               fill={selected ? "#E2CC9C" : "#ECE8DF"}
-              fontFamily="Inter Variable, sans-serif"
+              fontFamily="Inter Variable, PingFang SC, Noto Sans SC, sans-serif"
               paintOrder="stroke"
               stroke="#0b0d18"
               strokeWidth="4"

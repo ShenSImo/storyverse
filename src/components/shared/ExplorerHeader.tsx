@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
+import { useT } from "../../i18n";
 
 /** Page header used by the list-style explorers. */
 export function ExplorerHeader({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode }) {
@@ -14,6 +15,7 @@ export function ExplorerHeader({ eyebrow, title, intro, children }: { eyebrow: s
 }
 
 export function SearchField({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label: string }) {
+  const t = useT();
   return (
     <div className="relative w-full max-w-sm">
       <Icon name="search" size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
@@ -29,7 +31,7 @@ export function SearchField({ value, onChange, placeholder, label }: { value: st
         <button
           type="button"
           onClick={() => onChange("")}
-          aria-label="Clear search"
+          aria-label={t("explorer.clearSearch")}
           className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-faint hover:text-ink"
         >
           <Icon name="close" size={14} />
@@ -50,10 +52,11 @@ export function FacetChips({
   value: string | null;
   onChange: (v: string | null) => void;
 }) {
+  const t = useT();
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
       <button type="button" className="chip" aria-pressed={value === null} onClick={() => onChange(null)}>
-        All
+        {t("explorer.all")}
       </button>
       {options.map((o) => (
         <button key={o.value} type="button" className="chip" aria-pressed={value === o.value} onClick={() => onChange(value === o.value ? null : o.value)}>

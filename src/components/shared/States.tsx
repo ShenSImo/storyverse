@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
+import { useT } from "../../i18n";
 
 export function EmptyState({
   icon = "search",
@@ -24,14 +25,15 @@ export function EmptyState({
   );
 }
 
-export function LoadingState({ label = "Opening the universe…" }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  const t = useT();
   return (
     <div role="status" aria-live="polite" className="flex min-h-[60dvh] flex-col items-center justify-center gap-5">
       <div className="relative size-16">
         <span className="absolute inset-0 animate-spin rounded-full border border-gold/20 border-t-gold [animation-duration:1.4s]" />
         <span className="absolute inset-3 animate-spin rounded-full border border-ice/15 border-b-ice [animation-direction:reverse] [animation-duration:2s]" />
       </div>
-      <p className="text-sm tracking-wide text-muted">{label}</p>
+      <p className="text-sm tracking-wide text-muted">{label ?? t("loading.universe")}</p>
     </div>
   );
 }

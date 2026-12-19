@@ -2,19 +2,21 @@ import { Link, useParams } from "react-router-dom";
 import { ErrorState } from "../components/shared/States";
 import { Brand } from "../components/navigation/Brand";
 import { paths } from "../utils/paths";
+import { useT } from "../i18n";
 
 export function NotFoundPage({ inUniverse = false }: { inUniverse?: boolean }) {
   const { slug } = useParams();
+  const t = useT();
   const body = (
     <ErrorState
-      title="This page isn't part of the story"
+      title={t("notFound.title")}
       action={
         <Link to={inUniverse && slug ? paths.map(slug) : "/"} className="btn-primary mt-2">
-          {inUniverse ? "Return to the world map" : "Back to the gateway"}
+          {inUniverse ? t("common.returnToMap") : t("layout.backGateway")}
         </Link>
       }
     >
-      The link may be outdated, or the record may not exist in this demo dataset.
+      {t("notFound.body")}
     </ErrorState>
   );
   if (inUniverse) return body;

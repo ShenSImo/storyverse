@@ -8,11 +8,13 @@ import { NotFoundDetail } from "../../components/panels/NotFoundDetail";
 import { paths } from "../../utils/paths";
 import { EventDetail } from "./EventDetail";
 import type { StoryEvent } from "../../data/types";
+import { useT } from "../../i18n";
 
 export function TimelinePage() {
   const { slug, index } = useUniverse();
   const { eventId } = useParams();
   const navigate = useNavigate();
+  const t = useT();
   const events = index.eventsInOrder;
   const selected = eventId ? index.eventById.get(eventId) : undefined;
   const pos = selected ? events.indexOf(selected) : -1;
@@ -37,16 +39,13 @@ export function TimelinePage() {
     <div className="flex h-full">
       <div className="scroll-thin min-w-0 flex-1 overflow-y-auto">
         <header className="border-b border-line px-5 pt-7 pb-5 md:px-8">
-          <p className="eyebrow">Event timeline</p>
-          <h1 className="mt-1.5 font-display text-3xl text-ink md:text-4xl">The journey, in order</h1>
+          <p className="eyebrow">{t("tl.eyebrow")}</p>
+          <h1 className="mt-1.5 font-display text-3xl text-ink md:text-4xl">{t("tl.title")}</h1>
           <p className="mt-3 flex max-w-2xl items-start gap-2 rounded-xl border border-dashed border-assoc/50 bg-assoc/8 px-3 py-2.5 text-xs leading-relaxed text-ink/85">
             <span className="mt-px">
               <CanonBadge status="illustrative" />
             </span>
-            <span>
-              Sequence numbers follow the general route of the journey. This is a simplified, illustrative ordering — not a chapter-by-chapter
-              chronology. Each event's own badge shows how well its content is sourced.
-            </span>
+            <span>{t("tl.disclaimer")}</span>
           </p>
 
           {/* Scrubber */}
@@ -56,11 +55,11 @@ export function TimelinePage() {
               className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted hover:border-gold/60 hover:text-gold disabled:opacity-30 disabled:hover:border-line disabled:hover:text-muted"
               onClick={() => go(pos - 1)}
               disabled={pos <= 0}
-              aria-label="Previous event"
+              aria-label={t("tl.prev")}
             >
               <Icon name="chevronLeft" size={16} />
             </button>
-            <ol className="relative flex flex-1 items-center justify-between" aria-label="Jump to event">
+            <ol className="relative flex flex-1 items-center justify-between" aria-label={t("tl.jump")}>
               <span className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-line-strong" aria-hidden="true" />
               <span
                 className="absolute top-1/2 left-1 h-px -translate-y-1/2 bg-gold transition-all duration-500"
@@ -71,7 +70,7 @@ export function TimelinePage() {
                 <li key={e.id} className="relative">
                   <Link
                     to={paths.timeline(slug, e.id)}
-                    aria-label={`Event ${e.sequence}: ${e.title}`}
+                    aria-label={t("tl.eventAria", { n: e.sequence, title: e.title })}
                     aria-current={i === pos ? "step" : undefined}
                     title={`${e.sequence}. ${e.title}`}
                     className={`block rotate-45 border transition-all ${
@@ -86,7 +85,7 @@ export function TimelinePage() {
               className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted hover:border-gold/60 hover:text-gold disabled:opacity-30 disabled:hover:border-line disabled:hover:text-muted"
               onClick={() => go(pos + 1)}
               disabled={pos >= events.length - 1}
-              aria-label={pos < 0 ? "Start at the first event" : "Next event"}
+              aria-label={pos < 0 ? t("tl.start") : t("tl.next")}
             >
               <Icon name="chevronRight" size={16} />
             </button>
@@ -105,7 +104,7 @@ export function TimelinePage() {
                       {loc.name}
                     </Link>
                   ) : (
-                    <span className="text-sm text-muted">Unplaced</span>
+                    <span className="text-sm text-muted">{t("tl.unplaced")}</span>
                   )}
                   {loc && <span className="text-xs text-faint">{loc.region}</span>}
                 </div>
@@ -131,7 +130,7 @@ export function TimelinePage() {
                           }`}
                         >
                           <span className="flex items-center justify-between gap-3">
-                            <span className="text-[10.5px] font-semibold tracking-[0.2em] text-faint uppercase">Event {String(e.sequence).padStart(2, "0")}</span>
+                            <span className="text-[10.5px] font-semibold tracking-[0.2em] text-faint uppercase">{t("tl.event", { n: String(e.sequence).padStart(2, "0") })}</span>
                             <CanonBadge status={e.canonStatus} />
                           </span>
                           <span className={`mt-1 block font-display text-xl ${active ? "text-gold-soft" : "text-ink"}`}>{e.title}</span>
@@ -154,15 +153,13 @@ export function TimelinePage() {
       <ContextPanel
         open={Boolean(eventId)}
         onClose={() => navigate(paths.timeline(slug))}
-        label="Event details"
+        label={t("tl.panel")}
         contentKey={eventId}
         placeholder={
-          <PanelPlaceholder title="Choose an event">
-            Who was there, where it happened, and the source note behind it.
-          </PanelPlaceholder>
+          <PanelPlaceholder title={t("tl.placeholder.title")}>{t("tl.placeholder.body")}</PanelPlaceholder>
         }
       >
-        {selected ? <EventDetail event={selected} onStep={(d) => go(pos + d)} position={pos} total={events.length} /> : <NotFoundDetail kind="event" id={eventId} backTo={paths.timeline(slug)} />}
+        {selected ? <EventDetail event={selected} onStep={(d) => go(pos + d)} position={pos} total={events.length} /> : <NotFoundDetail kind={t("kind.event")} id={eventId} backTo={paths.timeline(slug)} />}
       </ContextPanel>
     </div>
   );

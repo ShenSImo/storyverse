@@ -111,11 +111,11 @@ export const MapArt = memo(function MapArt({
         {/* labels */}
         {map.labels.map((l) =>
           l.kind === "sea" ? (
-            <text key={l.text} x={l.x} y={l.y} textAnchor="middle" fill="#A9C5DB" fillOpacity="0.42" fontFamily="Fraunces Variable, Georgia, serif" fontStyle="italic" fontSize="22">
+            <text key={l.text} x={l.x} y={l.y} textAnchor="middle" fill="#A9C5DB" fillOpacity="0.42" fontFamily="Fraunces Variable, Songti SC, Noto Serif SC, Georgia, serif" fontStyle="italic" fontSize="22">
               {l.text}
             </text>
           ) : (
-            <text key={l.text} x={l.x} y={l.y} textAnchor="middle" fill="#C6A66B" fillOpacity="0.28" fontFamily="Inter Variable, sans-serif" fontSize="17" fontWeight="600" letterSpacing="9">
+            <text key={l.text} x={l.x} y={l.y} textAnchor="middle" fill="#C6A66B" fillOpacity="0.28" fontFamily="Inter Variable, PingFang SC, Noto Sans SC, sans-serif" fontSize="17" fontWeight="600" letterSpacing="9">
               {l.text}
             </text>
           ),

@@ -1,32 +1,26 @@
 import type { RelationshipType } from "../../data/types";
 
+/** Visual style per relationship type. Text labels live in the i18n dictionaries (`rel.<type>.label|group|desc`). */
 export interface RelStyle {
-  label: string;
-  /** Plural label for grouping. */
-  group: string;
   color: string;
   dash?: string;
   width: number;
   /** Text glyph so the type never depends on color alone. */
   glyph: string;
-  description: string;
 }
 
 export const REL_STYLES: Record<RelationshipType, RelStyle> = {
-  family: { label: "Family", group: "Family", color: "#C6A66B", width: 3, glyph: "≡", description: "Blood or parental ties" },
-  ally: { label: "Ally", group: "Allies", color: "#A9C5DB", width: 2.2, glyph: "+", description: "Fight on the same side" },
-  enemy: { label: "Enemy", group: "Enemies", color: "#D98B7A", dash: "7 5", width: 2.2, glyph: "×", description: "Direct opponents" },
+  family: { color: "#C6A66B", width: 3, glyph: "≡" },
+  ally: { color: "#A9C5DB", width: 2.2, glyph: "+" },
+  enemy: { color: "#D98B7A", dash: "7 5", width: 2.2, glyph: "×" },
   associated_with: {
-    label: "Associated",
-    group: "Associations",
     color: "#A99AD6",
     dash: "2 5",
     width: 1.8,
     glyph: "~",
-    description: "Service, control or other links",
   },
-  uses: { label: "Uses", group: "Abilities", color: "#C6A66B", width: 1.5, glyph: "◆", description: "Ability user" },
-  participates_in: { label: "Participates", group: "Events", color: "#9AA3B8", width: 1.5, glyph: "•", description: "Takes part in an event" },
+  uses: { color: "#C6A66B", width: 1.5, glyph: "◆" },
+  participates_in: { color: "#9AA3B8", width: 1.5, glyph: "•" },
 };
 
 /** Small inline sample of the line style, for legends and lists. */

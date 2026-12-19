@@ -8,9 +8,11 @@ import { useIsDesktop } from "../../utils/useMediaQuery";
 import { MapCanvas } from "./MapCanvas";
 import { LocationPanel } from "./LocationPanel";
 import { JourneyStrip } from "./JourneyStrip";
+import { useT } from "../../i18n";
 
 export function WorldMapPage() {
   const { slug, index } = useUniverse();
+  const t = useT();
   const [params, setParams] = useSearchParams();
   const requested = params.get("loc");
   const selected = requested ? index.locationById.get(requested) ?? null : null;
@@ -56,8 +58,8 @@ export function WorldMapPage() {
         className={`pointer-events-none absolute top-4 left-4 z-10 max-w-[min(360px,calc(100%-2rem))] md:top-6 md:left-6 ${panelOpen ? "max-lg:hidden" : ""}`}
       >
         <div className="pointer-events-auto rounded-2xl border border-line bg-midnight/80 px-4 py-3 backdrop-blur">
-          <p className="eyebrow">World map</p>
-          <h1 className="mt-1 font-display text-xl text-ink md:text-2xl">The journey west</h1>
+          <p className="eyebrow">{t("map.eyebrow")}</p>
+          <h1 className="mt-1 font-display text-xl text-ink md:text-2xl">{index.map.title}</h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <CanonBadge status={index.map.canonStatus} />
             <span className="text-[11px] text-muted">{index.map.caption}</span>
@@ -67,9 +69,9 @@ export function WorldMapPage() {
 
       {!selected && requested && (
         <div role="alert" className="absolute top-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-enemy/40 bg-midnight/90 px-4 py-2 text-xs text-ink">
-          No location called “{requested}”.{" "}
+          {t("map.notFound", { id: requested })}{" "}
           <button type="button" className="text-gold underline underline-offset-2" onClick={() => select(null)}>
-            Clear
+            {t("map.clear")}
           </button>
         </div>
       )}
@@ -81,7 +83,7 @@ export function WorldMapPage() {
         panelOpen={panelOpen}
       />
 
-      <ContextPanel open={panelOpen} onClose={() => select(null)} label="Location details" contentKey={selected?.id} variant="overlay">
+      <ContextPanel open={panelOpen} onClose={() => select(null)} label={t("map.panel")} contentKey={selected?.id} variant="overlay">
         {selected && <LocationPanel location={selected} onSelectLocation={select} />}
       </ContextPanel>
     </div>

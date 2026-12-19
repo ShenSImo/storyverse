@@ -1,4 +1,5 @@
 import type { EntityType } from "../../data/types";
+import { useT } from "../../i18n";
 
 function hash(str: string): number {
   let h = 2166136261;
@@ -9,8 +10,10 @@ function hash(str: string): number {
   return h >>> 0;
 }
 
-function initials(name: string) {
+/** Latin initials ("Jotaro Kujo" → "JK"); falls back to the first character for other scripts. */
+export function monogram(name: string) {
   const parts = name.replace(/[^A-Za-z .]/g, "").split(/[\s.]+/).filter(Boolean);
+  if (parts.length === 0) return name.slice(0, 1);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
@@ -24,6 +27,7 @@ const HUES = ["#C6A66B", "#A9C5DB", "#A99AD6", "#D98B7A", "#8FC1B5", "#D7B8E0"];
 export function EntityGlyph({
   id,
   name,
+  latinName,
   type,
   size = 64,
   showPlaceholderNote = false,
@@ -31,11 +35,14 @@ export function EntityGlyph({
 }: {
   id: string;
   name: string;
+  /** Original (Latin-script) name used for the monogram when `name` is translated. */
+  latinName?: string;
   type: EntityType;
   size?: number;
   showPlaceholderNote?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const h = hash(id);
   const hue = HUES[h % HUES.length];
   const rot = (h >> 4) % 360;
@@ -51,7 +58,7 @@ export function EntityGlyph({
 
   return (
     <div className={`relative shrink-0 ${className}`} style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={type === "character" ? `Abstract emblem for ${name} (portrait placeholder)` : `Abstract emblem for ${name}`}>
+      <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={t(type === "character" ? "glyph.ariaPortrait" : "glyph.aria", { name })}>
         <defs>
           <radialGradient id={gid} cx="35%" cy="30%" r="80%">
             <stop offset="0%" stopColor="#3a2f57" />
@@ -78,17 +85,17 @@ export function EntityGlyph({
           y="50"
           textAnchor="middle"
           dominantBaseline="central"
-          fontFamily="Fraunces Variable, Georgia, serif"
+          fontFamily="Fraunces Variable, Songti SC, Noto Serif SC, Georgia, serif"
           fontSize={type === "stand" ? 22 : 26}
           fontWeight={600}
           fill="#ECE8DF"
         >
-          {initials(name)}
+          {monogram(latinName ?? name)}
         </text>
       </svg>
       {showPlaceholderNote && (
         <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-line bg-midnight/90 px-2 py-0.5 text-[9px] tracking-wider whitespace-nowrap text-faint uppercase">
-          Placeholder
+          {t("glyph.placeholder")}
         </span>
       )}
     </div>

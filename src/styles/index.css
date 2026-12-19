@@ -21,8 +21,8 @@
   --color-enemy: #d98b7a;
   --color-assoc: #a99ad6;
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, "Songti SC", "Noto Serif SC", "STSong", serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 

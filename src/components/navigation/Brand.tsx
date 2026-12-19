@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useT } from "../../i18n";
 
 export function BrandMark({ size = 28 }: { size?: number }) {
   return (
@@ -11,8 +12,9 @@ export function BrandMark({ size = 28 }: { size?: number }) {
 }
 
 export function Brand({ compact = false }: { compact?: boolean }) {
+  const t = useT();
   return (
-    <Link to="/" className="flex items-center gap-2.5 rounded-md" aria-label="StoryVerse — back to the universe gateway">
+    <Link to="/" className="flex items-center gap-2.5 rounded-md" aria-label={t("brand.home")}>
       <BrandMark />
       {!compact && (
         <span className="font-display text-lg font-semibold tracking-tight text-ink">
@@ -22,6 +24,3 @@ export function Brand({ compact = false }: { compact?: boolean }) {
     </Link>
   );
 }
-
-export const DISCLAIMER =
-  "Unofficial fan exploration concept. All referenced fictional properties belong to their respective rights holders.";

@@ -5,12 +5,14 @@ import { useUniverse } from "../universe/UniverseContext";
 import { Icon, type IconName } from "../../components/shared/Icon";
 import { paths } from "../../utils/paths";
 import { matches } from "../../utils/search";
+import { useT } from "../../i18n";
 
 interface Result {
   id: string;
   group: string;
   title: string;
   subtitle: string;
+  alt?: string;
   icon: IconName;
   to: string;
 }
@@ -21,6 +23,7 @@ export function CommandPalette() {
   const setOpen = useExplorerStore((s) => s.setSearchOpen);
   const { slug, index } = useUniverse();
   const navigate = useNavigate();
+  const t = useT();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,8 +55,9 @@ export function CommandPalette() {
     return [
       ...index.characters.map((c) => ({
         id: c.id,
-        group: "Characters",
+        group: t("search.group.characters"),
         title: c.name,
+        alt: c.altName,
         subtitle: String(c.metadata?.role ?? ""),
         icon: "users" as const,
         to: paths.characters(slug, c.id),
@@ -62,32 +66,37 @@ export function CommandPalette() {
         id: a.id,
         group: index.universe.vocabulary.abilityPlural,
         title: a.name,
-        subtitle: `${ab} of ${index.userOfAbility(a.id)?.name ?? "unknown user"}`,
+        alt: a.altName,
+        subtitle: t("search.abilityOf", { ability: ab, user: index.userOfAbility(a.id)?.name ?? t("search.unknownUser") }),
         icon: "spark" as const,
         to: paths.abilities(slug, a.id),
       })),
       ...index.locations.map((l) => ({
         id: l.id,
-        group: "Locations",
+        group: t("search.group.locations"),
         title: l.name,
+        alt: l.altName,
         subtitle: l.region,
         icon: "pin" as const,
         to: paths.map(slug, l.id),
       })),
       ...index.eventsInOrder.map((e) => ({
         id: e.id,
-        group: "Events",
+        group: t("search.group.events"),
         title: e.title,
         subtitle: `${String(e.sequence).padStart(2, "0")} · ${index.locationById.get(e.locationId ?? "")?.name ?? ""}`,
         icon: "timeline" as const,
         to: paths.timeline(slug, e.id),
       })),
     ];
-  }, [index, slug]);
+  }, [index, slug, t]);
 
   const results = useMemo(
-    () => (query.trim() ? all.filter((r) => matches(query, r.title, r.subtitle)) : all.filter((r) => r.group === "Characters" || r.group === "Locations")),
-    [all, query],
+    () =>
+      query.trim()
+        ? all.filter((r) => matches(query, r.title, r.alt, r.subtitle))
+        : all.filter((r) => r.group === t("search.group.characters") || r.group === t("search.group.locations")),
+    [all, query, t],
   );
 
   useEffect(() => setActive(0), [query]);
@@ -113,7 +122,7 @@ export function CommandPalette() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Search this universe"
+        aria-label={t("search.open")}
         data-escape-owner
         className="surface-solid w-full max-w-xl overflow-hidden rounded-2xl shadow-2xl shadow-black/60 animate-fade-up"
         onMouseDown={(e) => e.stopPropagation()}
@@ -140,22 +149,22 @@ export function CommandPalette() {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search characters, ${index.universe.vocabulary.abilityPlural.toLowerCase()}, places, events…`}
+            placeholder={t("search.placeholder", { abilities: index.universe.vocabulary.abilityPlural.toLowerCase() })}
             className="h-14 flex-1 bg-transparent text-base text-ink placeholder:text-faint focus:outline-none"
-            aria-label="Search query"
+            aria-label={t("search.query")}
             role="combobox"
             aria-expanded="true"
             aria-controls="search-results"
             aria-activedescendant={results[active] ? `sr-${results[active].group}-${results[active].id}` : undefined}
           />
-          <button type="button" onClick={() => setOpen(false)} className="rounded-md border border-line px-2 py-1 text-[11px] text-muted hover:text-ink" aria-label="Close search">
+          <button type="button" onClick={() => setOpen(false)} className="rounded-md border border-line px-2 py-1 text-[11px] text-muted hover:text-ink" aria-label={t("search.close")}>
             Esc
           </button>
         </div>
         <ul ref={listRef} id="search-results" role="listbox" className="scroll-thin max-h-[52vh] overflow-y-auto p-2">
           {results.length === 0 && (
             <li className="px-4 py-10 text-center text-sm text-muted">
-              No matches for <span className="text-ink">“{query}”</span>. Try a character name such as “Jotaro” or a place such as “Cairo”.
+              {t("search.none", { q: query, character: index.characters[0]?.name, place: index.locations[index.locations.length - 1]?.name })}
             </li>
           )}
           {Object.entries(groups).map(([group, items]) => (
@@ -183,9 +192,9 @@ export function CommandPalette() {
           ))}
         </ul>
         <div className="flex items-center gap-4 border-t border-line px-4 py-2 text-[11px] text-faint">
-          <span>↑↓ to move</span>
-          <span>Enter to open</span>
-          <span>Esc to close</span>
+          <span>{t("search.hintMove")}</span>
+          <span>{t("search.hintOpen")}</span>
+          <span>{t("search.hintClose")}</span>
         </div>
       </div>
     </div>

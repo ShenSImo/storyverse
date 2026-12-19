@@ -1,6 +1,8 @@
-import { createContext, use, type ReactNode } from "react";
-import type { UniverseCatalogEntry } from "../../data/types";
+import { createContext, use, useMemo, type ReactNode } from "react";
+import type { UniverseCatalogEntry, UniverseData } from "../../data/types";
 import { buildUniverseIndex, type UniverseIndex } from "../../utils/universeIndex";
+import { localizeUniverse } from "../../utils/localize";
+import { useLocale } from "../../i18n";
 
 interface UniverseContextValue {
   slug: string;
@@ -9,14 +11,14 @@ interface UniverseContextValue {
 
 const UniverseContext = createContext<UniverseContextValue | null>(null);
 
-const cache = new Map<string, Promise<UniverseIndex>>();
+const cache = new Map<string, Promise<UniverseData>>();
 
-/** Loads (once) and indexes a universe's data module. */
-export function loadUniverse(entry: UniverseCatalogEntry): Promise<UniverseIndex> {
+/** Loads (once) a universe's data module. */
+export function loadUniverse(entry: UniverseCatalogEntry): Promise<UniverseData> {
   let p = cache.get(entry.slug);
   if (!p) {
     if (!entry.load) return Promise.reject(new Error(`Universe "${entry.slug}" has no data yet.`));
-    p = entry.load().then(buildUniverseIndex);
+    p = entry.load();
     p.catch(() => cache.delete(entry.slug));
     cache.set(entry.slug, p);
   }
@@ -27,10 +29,13 @@ export function forgetUniverse(slug: string) {
   cache.delete(slug);
 }
 
-/** Suspends until the universe is loaded, then provides it to the tree. */
+/** Suspends until the universe is loaded, then provides it — localised — to the tree. */
 export function UniverseProvider({ entry, children }: { entry: UniverseCatalogEntry; children: ReactNode }) {
-  const index = use(loadUniverse(entry));
-  return <UniverseContext value={{ slug: entry.slug, index }}>{children}</UniverseContext>;
+  const data = use(loadUniverse(entry));
+  const locale = useLocale();
+  const index = useMemo(() => buildUniverseIndex(localizeUniverse(data, locale)), [data, locale]);
+  const value = useMemo(() => ({ slug: entry.slug, index }), [entry.slug, index]);
+  return <UniverseContext value={value}>{children}</UniverseContext>;
 }
 
 export function useUniverse(): UniverseContextValue {

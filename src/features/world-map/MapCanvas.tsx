@@ -12,6 +12,7 @@ import type { Location, MapDefinition } from "../../data/types";
 import type { MapCamera } from "../../state/explorerStore";
 import { Icon } from "../../components/shared/Icon";
 import { MapArt, routePath } from "./MapArt";
+import { useT } from "../../i18n";
 
 const TILT = 32; // degrees the map plane leans back
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -47,6 +48,7 @@ export function MapCanvas({
   insets,
   eventCounts,
 }: Props) {
+  const t = useT();
   const viewportRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
   const anchorRefs = useRef(new Map<string, HTMLDivElement>());
@@ -290,7 +292,7 @@ export function MapCanvas({
         tabIndex={0}
         role="application"
         aria-roledescription="map"
-        aria-label={`${map.caption}. Drag or use arrow keys to pan, scroll or plus and minus to zoom, 0 to reset. Tab to reach location markers.`}
+        aria-label={t("map.aria", { caption: map.caption })}
         className="absolute inset-0 cursor-grab touch-none overflow-hidden select-none focus-visible:outline-offset-[-4px] active:cursor-grabbing"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -341,9 +343,9 @@ export function MapCanvas({
 
       {/* Camera controls */}
       <div className="absolute top-[150px] left-4 z-10 flex flex-col overflow-hidden rounded-xl border border-line bg-midnight/80 backdrop-blur md:top-[172px] md:left-6">
-        <MapButton label="Zoom in" icon="plus" onClick={() => zoomAround(1.35)} />
-        <MapButton label="Zoom out" icon="minus" onClick={() => zoomAround(1 / 1.35)} />
-        <MapButton label="Reset view" icon="reset" onClick={() => fit()} />
+        <MapButton label={t("map.zoomIn")} icon="plus" onClick={() => zoomAround(1.35)} />
+        <MapButton label={t("map.zoomOut")} icon="minus" onClick={() => zoomAround(1 / 1.35)} />
+        <MapButton label={t("map.reset")} icon="reset" onClick={() => fit()} />
       </div>
     </div>
   );
@@ -388,6 +390,7 @@ function Marker({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const t = useT();
   return (
     <div
       className="absolute bottom-0 left-0"
@@ -397,7 +400,7 @@ function Marker({
         type="button"
         onClick={onSelect}
         aria-pressed={selected}
-        aria-label={`${location.name}, ${location.region}${order ? `, stop ${order}` : ""}. ${events} event${events === 1 ? "" : "s"}.`}
+        aria-label={t("map.marker", { name: location.name, region: location.region, order, n: events })}
         className="group flex flex-col items-center outline-none"
       >
         <span

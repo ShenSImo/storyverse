@@ -1,18 +1,20 @@
 import { Link } from "react-router-dom";
 import { EmptyState } from "../shared/States";
+import { useT } from "../../i18n";
 
 export function NotFoundDetail({ kind, id, backTo }: { kind: string; id?: string; backTo: string }) {
+  const t = useT();
   return (
     <EmptyState
       icon="info"
-      title={`No ${kind} found`}
+      title={t("detail.notFound.title", { kind })}
       action={
         <Link to={backTo} className="btn-ghost">
-          Back to the list
+          {t("detail.backToList")}
         </Link>
       }
     >
-      There is no {kind} with the id <code className="text-ink">{id}</code> in this demo dataset.
+      {t("detail.notFound.body", { kind, id })}
     </EmptyState>
   );
 }

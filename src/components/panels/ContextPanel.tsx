@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Icon } from "../shared/Icon";
+import { useT } from "../../i18n";
 
 interface Props {
   open: boolean;
@@ -19,6 +20,7 @@ interface Props {
  * Context panel: a right-hand column/overlay on desktop, a bottom sheet on small screens.
  */
 export function ContextPanel({ open, onClose, label, contentKey, placeholder, variant = "column", children }: Props) {
+  const t = useT();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -56,7 +58,7 @@ export function ContextPanel({ open, onClose, label, contentKey, placeholder, va
           type="button"
           onClick={onClose}
           className="absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-line bg-midnight/70 text-muted transition-colors hover:border-line-strong hover:text-ink"
-          aria-label="Close details panel"
+          aria-label={t("panel.close")}
         >
           <Icon name="close" size={16} />
         </button>
@@ -81,11 +83,12 @@ export function PanelSection({ title, children, aside }: { title: string; childr
 }
 
 export function EvidenceNote({ children }: { children: ReactNode }) {
+  const t = useT();
   return (
     <p className="flex gap-2 rounded-lg border border-line bg-midnight/50 px-3 py-2.5 text-xs leading-relaxed text-muted">
       <Icon name="book" size={14} className="mt-0.5 shrink-0 text-faint" />
       <span>
-        <span className="font-semibold text-faint">Source note · </span>
+        <span className="font-semibold text-faint">{t("panel.sourceNote")}</span>
         {children}
       </span>
     </p>

@@ -1,24 +1,29 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { catalog } from "../../data/universes";
+import { catalog, localizedCatalogEntry } from "../../data/universes";
 import type { UniverseCatalogEntry } from "../../data/types";
-import { Brand, DISCLAIMER } from "../../components/navigation/Brand";
+import { Brand } from "../../components/navigation/Brand";
 import { Icon } from "../../components/shared/Icon";
 import { loadUniverse } from "../universe/UniverseContext";
 import { paths } from "../../utils/paths";
 import { Starfield } from "./Starfield";
+import { useLocale, useT } from "../../i18n";
+import { LanguageToggle } from "../../i18n/LanguageToggle";
 
 const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 export function GatewayPage() {
   const navigate = useNavigate();
   const [entering, setEntering] = useState<UniverseCatalogEntry | null>(null);
-  const featured = catalog.filter((u) => u.status === "available");
-  const upcoming = catalog.filter((u) => u.status === "coming_soon");
+  const t = useT();
+  const locale = useLocale();
+  const entries = catalog.map((u) => localizedCatalogEntry(u, locale));
+  const featured = entries.filter((u) => u.status === "available");
+  const upcoming = entries.filter((u) => u.status === "coming_soon");
 
   useEffect(() => {
-    document.title = "StoryVerse — Enter the story";
-  }, []);
+    document.title = `StoryVerse — ${t("gateway.headline1")}`;
+  }, [t]);
 
   const enter = (u: UniverseCatalogEntry) => {
     if (entering) return;
@@ -38,27 +43,29 @@ export function GatewayPage() {
       </div>
 
       <div className="relative mx-auto flex min-h-dvh max-w-6xl flex-col px-5 md:px-8">
-        <header className="flex h-20 items-center justify-between">
+        <header className="flex h-20 items-center justify-between gap-4">
           <Brand />
-          <span className="hidden text-xs tracking-wide text-faint sm:block">Demo 0.1 · Fan exploration concept</span>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-xs tracking-wide text-faint sm:block">{t("gateway.badge")}</span>
+            <LanguageToggle />
+          </div>
         </header>
 
         <section className="pt-10 pb-12 md:pt-20 md:pb-16">
           <p className="eyebrow animate-fade-up">StoryVerse</p>
           <h1 className="mt-4 max-w-3xl animate-fade-up font-display text-[2.6rem] leading-[1.05] font-medium tracking-tight text-ink [animation-delay:80ms] md:text-7xl">
-            Enter the story.
+            {t("gateway.headline1")}
             <br />
-            <span className="text-gold italic">Discover the connections.</span>
+            <span className="text-gold italic">{t("gateway.headline2")}</span>
           </h1>
           <p className="mt-6 max-w-xl animate-fade-up text-base leading-relaxed text-muted [animation-delay:160ms] md:text-lg">
-            Fictional universes as navigable worlds. Walk the map, meet the characters, follow the threads between
-            allies, rivals, abilities and turning points — with every claim marked by how sure we are of it.
+            {t("gateway.intro")}
           </p>
         </section>
 
         <section aria-labelledby="featured-heading" className="animate-fade-up [animation-delay:240ms]">
           <h2 id="featured-heading" className="sr-only">
-            Featured universe
+            {t("gateway.featured")}
           </h2>
           {featured.map((u) => (
             <FeaturedCard key={u.slug} entry={u} onEnter={() => enter(u)} entering={entering?.slug === u.slug} />
@@ -67,7 +74,7 @@ export function GatewayPage() {
 
         <section aria-labelledby="upcoming-heading" className="mt-6 animate-fade-up [animation-delay:320ms]">
           <h2 id="upcoming-heading" className="sr-only">
-            Coming soon
+            {t("gateway.comingSoon")}
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2">
             {upcoming.map((u) => (
@@ -78,21 +85,23 @@ export function GatewayPage() {
           </ul>
         </section>
 
-        <section aria-label="How StoryVerse works" className="mt-16 grid gap-6 border-t border-line pt-10 sm:grid-cols-3">
-          {[
-            { n: "01", t: "Start in the world", d: "Every universe opens on its map. Places anchor the people and events that happened there." },
-            { n: "02", t: "Follow a thread", d: "Characters link to their abilities, allies, enemies and the moments they shaped." },
-            { n: "03", t: "Check the evidence", d: "Canon, derived and illustrative data are always labelled — sample data never poses as fact." },
-          ].map((s) => (
-            <div key={s.n}>
-              <p className="font-display text-sm text-gold">{s.n}</p>
-              <p className="mt-1 font-display text-lg text-ink">{s.t}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.d}</p>
+        <section aria-label={t("gateway.howItWorks")} className="mt-16 grid gap-6 border-t border-line pt-10 sm:grid-cols-3">
+          {(
+            [
+              ["01", "gateway.step1.title", "gateway.step1.body"],
+              ["02", "gateway.step2.title", "gateway.step2.body"],
+              ["03", "gateway.step3.title", "gateway.step3.body"],
+            ] as const
+          ).map(([n, title, body]) => (
+            <div key={n}>
+              <p className="font-display text-sm text-gold">{n}</p>
+              <p className="mt-1 font-display text-lg text-ink">{t(title)}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{t(body)}</p>
             </div>
           ))}
         </section>
 
-        <footer className="mt-auto py-10 text-xs text-faint">{DISCLAIMER}</footer>
+        <footer className="mt-auto py-10 text-xs text-faint">{t("disclaimer")}</footer>
       </div>
 
       {entering && <EnterTransition entry={entering} />}
@@ -101,6 +110,7 @@ export function GatewayPage() {
 }
 
 function FeaturedCard({ entry, onEnter, entering }: { entry: UniverseCatalogEntry; onEnter: () => void; entering: boolean }) {
+  const t = useT();
   return (
     <article
       className={`group relative overflow-hidden rounded-3xl border border-gold/25 transition-transform duration-500 ease-[var(--ease-out-soft)] ${entering ? "scale-[1.015]" : ""}`}
@@ -112,21 +122,21 @@ function FeaturedCard({ entry, onEnter, entering }: { entry: UniverseCatalogEntr
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[10.5px] font-semibold tracking-[0.18em] text-gold uppercase">
-              Featured universe
+              {t("gateway.featured")}
             </span>
-            <span className="text-xs text-muted">Now open</span>
+            <span className="text-xs text-muted">{t("gateway.nowOpen")}</span>
           </div>
           <h3 className="mt-5 font-display text-3xl leading-tight text-ink md:text-[2.6rem]">{entry.title}</h3>
           <p className="mt-1 font-display text-xl text-gold italic">{entry.subtitle}</p>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">{entry.tagline}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button type="button" onClick={onEnter} className="btn-primary px-5 py-2.5 text-[15px]">
-              Explore the universe
+              {t("gateway.explore")}
               <Icon name="arrowRight" size={16} />
             </button>
           </div>
         </div>
-        <ul className="hidden content-end gap-2 self-end text-sm md:grid" aria-label="What you can explore">
+        <ul className="hidden content-end gap-2 self-end text-sm md:grid" aria-label={t("gateway.whatYouCanExplore")}>
           {(entry.highlights ?? []).map(({ icon, text }) => (
             <li key={text} className="flex items-center gap-3 rounded-xl border border-line bg-midnight/40 px-4 py-2.5 text-muted backdrop-blur-sm">
               <Icon name={icon} size={16} className="text-gold" />
@@ -140,6 +150,7 @@ function FeaturedCard({ entry, onEnter, entering }: { entry: UniverseCatalogEntr
 }
 
 function ComingSoonCard({ entry }: { entry: UniverseCatalogEntry }) {
+  const t = useT();
   return (
     <article
       aria-disabled="true"
@@ -152,7 +163,7 @@ function ComingSoonCard({ entry }: { entry: UniverseCatalogEntry }) {
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <h3 className="font-display text-xl text-ink/80">{entry.title}</h3>
-          <span className="rounded-full border border-line px-2 py-0.5 text-[10px] tracking-[0.16em] text-faint uppercase">Coming soon</span>
+          <span className="rounded-full border border-line px-2 py-0.5 text-[10px] tracking-[0.16em] text-faint uppercase">{t("gateway.comingSoon")}</span>
         </div>
         <p className="mt-1 text-sm text-muted">{entry.tagline}</p>
       </div>
@@ -190,9 +201,10 @@ function JourneyMotif({ accent }: { accent: string }) {
 }
 
 function EnterTransition({ entry }: { entry: UniverseCatalogEntry }) {
+  const t = useT();
   return (
     <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center" aria-live="polite">
-      <span className="sr-only">Entering {entry.title}</span>
+      <span className="sr-only">{t("gateway.entering", { title: entry.title })}</span>
       <div className="absolute inset-0 animate-fade-in bg-midnight/80 [animation-duration:450ms]" />
       <div
         className="relative size-24 rotate-45 border border-gold"

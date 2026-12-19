@@ -5,6 +5,7 @@ import { CanonBadge } from "../../components/shared/CanonBadge";
 import { EntityGlyph } from "../../components/shared/EntityGlyph";
 import { Icon } from "../../components/shared/Icon";
 import { REL_STYLES, RelSwatch } from "./relationshipStyles";
+import { useT } from "../../i18n";
 
 const ORDER: RelationshipType[] = ["family", "ally", "enemy", "associated_with"];
 const SYMMETRIC = new Set<RelationshipType>(["ally"]);
@@ -17,7 +18,7 @@ export function ConnectionList({
   connections,
   hrefFor,
   selfName,
-  emptyText = "No recorded relationships.",
+  emptyText,
 }: {
   connections: Connection[];
   hrefFor: (c: Connection) => string;
@@ -25,7 +26,8 @@ export function ConnectionList({
   selfName: string;
   emptyText?: string;
 }) {
-  if (connections.length === 0) return <p className="text-sm text-muted">{emptyText}</p>;
+  const t = useT();
+  if (connections.length === 0) return <p className="text-sm text-muted">{emptyText ?? t("rel.noRecorded")}</p>;
   const groups = ORDER.map((t) => [t, connections.filter((c) => c.relationship.type === t)] as const).filter(([, list]) => list.length);
 
   return (
@@ -34,7 +36,7 @@ export function ConnectionList({
         <div key={type}>
           <p className="mb-2 flex items-center gap-2 text-xs font-medium" style={{ color: REL_STYLES[type].color }}>
             <span aria-hidden="true" className="w-3 text-center">{REL_STYLES[type].glyph}</span>
-            {REL_STYLES[type].group}
+            {t(`rel.${type}.group`)}
             <RelSwatch type={type} width={22} />
           </p>
           <ul className="grid gap-2">
@@ -44,7 +46,7 @@ export function ConnectionList({
                   to={hrefFor(c)}
                   className="group flex items-start gap-3 rounded-xl border border-line bg-midnight/40 p-2.5 transition-colors hover:border-gold/50 hover:bg-gold/5"
                 >
-                  <EntityGlyph id={c.other.id} name={c.other.name} type={c.other.type} size={34} />
+                  <EntityGlyph id={c.other.id} name={c.other.name} latinName={c.other.altName} type={c.other.type} size={34} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate text-sm font-medium text-ink group-hover:text-gold-soft">{c.other.name}</span>
