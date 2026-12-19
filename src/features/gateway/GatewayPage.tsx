@@ -22,7 +22,7 @@ export function GatewayPage() {
   const upcoming = entries.filter((u) => u.status === "coming_soon");
 
   useEffect(() => {
-    document.title = `StoryVerse — ${t("gateway.headline1")}`;
+    document.title = `StoryVerse — ${t("gateway.headline1").replace(/[.。]$/, "")}`;
   }, [t]);
 
   const enter = (u: UniverseCatalogEntry) => {

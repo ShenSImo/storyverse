@@ -171,6 +171,7 @@ export function RelationshipsPage() {
               <div className="min-w-0 pr-8">
                 <p className="eyebrow">{String(selected.metadata?.role ?? "")}</p>
                 <h2 className="mt-1 font-display text-2xl text-ink">{selected.name}</h2>
+                {selected.altName && <p className="text-xs text-muted">{selected.altName}</p>}
                 <div className="mt-1.5">
                   <CanonBadge status={selected.canonStatus} />
                 </div>

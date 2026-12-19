@@ -24,7 +24,7 @@ export function CanonBadge({ status, compact = false }: { status: CanonStatus; c
   return (
     <span
       title={t(`canon.${status}.title`)}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold tracking-wide uppercase ${c.className}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10.5px] font-semibold tracking-wide uppercase ${c.className}`}
     >
       <span aria-hidden="true">{c.mark}</span>
       {compact ? <span className="sr-only">{label}</span> : label}
