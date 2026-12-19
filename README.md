@@ -10,6 +10,8 @@ explorer and an event timeline, all linked to one another, in **English or Simpl
 > Unofficial fan exploration concept. All referenced fictional properties belong to
 > their respective rights holders. No artwork, frames or dialogue from the work are included.
 
+**Live demo:** https://shensimo.github.io/storyverse/
+
 ## Run it
 
 Requires Node 20+ (tested with Node 26, npm 11).
@@ -145,4 +147,11 @@ tab bar below 1024px. `prefers-reduced-motion` disables animations and the enter
   (desktop 1440×900 and mobile 375×812).
 - Chinese is Simplified only, AI-translated and not yet reviewed by a native editor. The language is not in the
   URL, search has no pinyin matching, and Chinese text relies on system CJK fonts.
-- The app uses `BrowserRouter`; static hosts need an SPA fallback to `index.html` (or switch to `HashRouter`).
+- Deep links on GitHub Pages load through `404.html` (a copy of `index.html`), so the first response for a
+  deep link has HTTP status 404 even though the page renders normally. Search engines may not index deep links.
+
+## Deployment
+
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): install, `npm test`,
+build with `BASE_PATH=/storyverse/`, copy `index.html` to `404.html` for client-side routes, and publish
+`dist/` to GitHub Pages. Local builds keep the root base path.
