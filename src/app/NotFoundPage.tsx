@@ -3,6 +3,7 @@ import { ErrorState } from "../components/shared/States";
 import { Brand } from "../components/navigation/Brand";
 import { paths } from "../utils/paths";
 import { useT } from "../i18n";
+import { LanguageToggle } from "../i18n/LanguageToggle";
 
 export function NotFoundPage({ inUniverse = false }: { inUniverse?: boolean }) {
   const { slug } = useParams();
@@ -22,8 +23,9 @@ export function NotFoundPage({ inUniverse = false }: { inUniverse?: boolean }) {
   if (inUniverse) return body;
   return (
     <div className="min-h-dvh">
-      <header className="flex h-16 items-center border-b border-line px-5">
+      <header className="flex h-16 items-center justify-between border-b border-line px-5">
         <Brand />
+        <LanguageToggle />
       </header>
       {body}
     </div>
